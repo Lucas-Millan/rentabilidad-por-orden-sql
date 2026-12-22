@@ -1,0 +1,37 @@
+producto_id,nombre,categoria,costo_inicial
+1,Taza de cerámica,Bazar,4141
+2,Juego de vasos,Bazar,9816
+3,Tabla de madera,Bazar,11352
+4,Termo de acero,Bazar,21288
+5,Set de cubiertos,Bazar,17653
+6,Jarra de vidrio,Bazar,8816
+7,Cuaderno rayado,Librería,2888
+8,Set de marcadores,Librería,7180
+9,Agenda semanal,Librería,8949
+10,Resma A4,Librería,5045
+11,Cartuchera,Librería,6790
+12,Mochila escolar,Librería,28710
+13,Rompecabezas,Juguetes,7876
+14,Bloques de encastre,Juguetes,18311
+15,Muñeco de tela,Juguetes,9361
+16,Juego de mesa,Juguetes,21591
+17,Autito a fricción,Juguetes,5179
+18,Pelota inflable,Juguetes,3699
+19,Portarretrato,Decoración,4545
+20,Vela aromática,Decoración,3656
+21,Cuadro mediano,Decoración,18393
+22,Maceta de cemento,Decoración,6574
+23,Espejo redondo,Decoración,28332
+24,Almohadón,Decoración,10115
+25,Cable USB,Electrónica,4394
+26,Auriculares,Electrónica,25179
+27,Parlante portátil,Electrónica,36990
+28,Cargador rápido,Electrónica,13125
+29,Lámpara LED,Electrónica,15817
+30,Teclado inalámbrico,Electrónica,26542
+31,Remera lisa,Indumentaria,6775
+32,Buzo,Indumentaria,19705
+33,Gorra,Indumentaria,6296
+34,Medias por tres,Indumentaria,4171
+35,Campera liviana,Indumentaria,36804
+36,Bolso de tela,Indumentaria,5420

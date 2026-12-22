@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rentabilidad por orden de compra</title>
+<meta name="description" content="Tablero de rentabilidad por orden de compra hecho con SQL sobre datos sintéticos.">
+<style>
+@font-face{font-family:Familjen;src:url(fuentes/familjen.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fuentes/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fuentes/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--tinta:#17233b;--suave:#4d5a70;--linea:#c3d0da;--cielo:#e6eef3;--gana:#1f5fa8;--pierde:#b8431c}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tinta);background:#fff;font:1.0625rem/1.5 Atkinson,system-ui,sans-serif}
+.ancho{max-width:72rem;margin:0 auto;padding:0 1.5rem}
+h1,h2{font-family:Familjen,system-ui,sans-serif;line-height:1.12;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,4.5vw,2.8rem)}
+h2{font-size:1.35rem}
+p{margin:0;max-width:66ch}
+a{color:var(--gana);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--gana);outline-offset:2px}
+header{background:#123c4a;color:#fff;padding:1.4rem 0 2.2rem}
+header a{color:#fff}
+header .ancho{display:grid;gap:.9rem}
+.arriba{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;margin-bottom:1rem}
+.filtros{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;padding:1.4rem 0;align-items:end}
+.filtros label{display:grid;gap:.3rem;font-weight:700}
+select{font:1rem Atkinson,system-ui,sans-serif;color:var(--tinta);background:#fff;border:2px solid var(--tinta);border-radius:3px;padding:.55rem .7rem;min-width:12rem;min-height:2.8rem}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1.2rem 2rem;margin:0;padding:1.4rem 0;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.cifras dt{color:var(--suave)}
+.cifras dd{margin:0;font:650 1.9rem/1.2 Familjen,system-ui,sans-serif}
+.panel{display:grid;grid-template-columns:minmax(0,1fr);gap:3rem 3.5rem;padding:2.6rem 0}
+.panel section{display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem;align-content:start;min-width:0}
+.panel p{color:var(--suave)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:Atkinson,system-ui,sans-serif;font-size:14px;fill:var(--suave)}
+svg text.valor{fill:var(--tinta);font-weight:700}
+svg .zona{fill:transparent}
+svg g.m:hover .zona,svg g.m:focus .zona{fill:var(--cielo)}
+svg g.m:focus{outline:0}
+svg g.m:focus-visible .zona{stroke:var(--gana);stroke-width:2}
+details{min-width:0;border-top:1px solid var(--linea);padding-top:.6rem}
+summary{cursor:pointer;color:var(--gana);text-decoration:underline;text-underline-offset:.18em}
+details>div{overflow-x:auto}
+pre{margin:.8rem 0 0;padding:1rem;background:var(--cielo);overflow:auto;max-height:24rem;font:.86rem/1.5 ui-monospace,Consolas,monospace}
+table{border-collapse:collapse;width:100%;margin-top:.6rem;font-size:.98rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:.4rem 0 .4rem .9rem;border-bottom:1px solid var(--linea);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+#globo{position:fixed;pointer-events:none;background:var(--tinta);color:#fff;padding:.55rem .75rem;border-radius:3px;font-size:.95rem;line-height:1.4;white-space:pre-line;max-width:17rem;z-index:5}
+[hidden]{display:none!important}
+footer{border-top:1px solid var(--linea);padding:1.6rem 0 3rem}
+@media(min-width:60rem){.panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="ancho">
+<div class="arriba"><a href="https://lucas-millan.github.io">Portfolio de Lucas Millan</a><a href="https://github.com/Lucas-Millan/rentabilidad-por-orden-sql">Código y consultas</a></div>
+<h1>Una venta más grande no siempre deja más</h1>
+<p>Rentabilidad por orden de compra de un comercio inventado que vende por internet, durante 2025. Los datos son sintéticos y los cálculos están hechos en SQL.</p>
+</div></header>
+<main class="ancho">
+<div class="filtros">
+<label>Provincia<select id="provincia"></select></label>
+<label>Período<select id="periodo"><option value="">Todo 2025</option><option value="1">Enero a marzo</option><option value="2">Abril a junio</option><option value="3">Julio a septiembre</option><option value="4">Octubre a diciembre</option></select></label>
+</div>
+<dl class="cifras" id="cifras" aria-live="polite"></dl>
+<div class="panel">
+<section><h2>Margen según el tamaño de la orden</h2><p>El envío gratis empieza en $33.000 y lo paga el comercio.</p><div id="g-franja"></div>
+<details><summary>Ver la tabla</summary><div id="t-franja"></div></details><details><summary>Ver la consulta</summary><pre id="q-05_margen_por_tamano"></pre></details></section>
+<section><h2>Margen por categoría</h2><p>El envío, la financiación y las devoluciones se reparten entre los productos de cada orden.</p><div id="g-categoria"></div>
+<details><summary>Ver la tabla</summary><div id="t-categoria"></div></details><details><summary>Ver la consulta</summary><pre id="q-06_rentabilidad_por_categoria"></pre></details></section>
+<section><h2>Resultado de cada mes</h2><p>En millones de pesos, después de todos los costos.</p><div id="g-mes"></div>
+<details><summary>Ver la tabla</summary><div id="t-mes"></div></details><details><summary>Ver la consulta</summary><pre id="q-04_resultado_mensual"></pre></details></section>
+<section><h2>En qué se van $100 de venta</h2><p>Lo que queda después de los costos es el margen.</p><div id="g-costos"></div>
+<details><summary>Ver la tabla</summary><div id="t-costos"></div></details><details><summary>Ver la consulta</summary><pre id="q-03_rentabilidad_por_orden"></pre></details></section>
+</div>
+</main>
+<footer><div class="ancho"><p>No incluye impuestos ni gastos fijos. Las órdenes canceladas no cuentan.</p></div></footer>
+<div id="globo" hidden></div>
+<script src="datos.js"></script>
+<script>
+const $=id=>document.getElementById(id), nf=(v,d=0)=>v.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const signo=v=>v<0?'−':'', plata=v=>signo(v)+'$'+nf(Math.abs(v)), mill=v=>signo(v)+'$'+nf(Math.abs(v)/1e6,1)+' M', pct=v=>signo(v)+nf(Math.abs(v),1)+' %';
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const COSTOS=[['costo_producto','Producto'],['comision','Comisión'],['envio','Envío'],['devolucion','Devoluciones'],['financiacion','Cuotas'],['resultado','Queda']];
+const ancho=id=>Math.max(300,Math.min(520,$(id).clientWidth));
+const suma=(f,k)=>f.reduce((a,r)=>a+r[k],0);
+const agrupar=(f,k)=>{const m=new Map();for(const r of f){if(!m.has(r[k]))m.set(r[k],[]);m.get(r[k]).push(r)}return[...m].sort((a,b)=>a[0]<b[0]?-1:1)};
+const margen=f=>{const i=suma(f,'ingreso');return i?100*suma(f,'resultado')/i:0};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const barra=(x,y,w,h,neg,vert)=>{ // extremo redondeado, base recta
+  const r=Math.min(4,vert?h:w,vert?w/2:h/2);
+  if(vert)return neg?`M${x} ${y}h${w}v${h-r}q0 ${r} ${-r} ${r}h${-(w-2*r)}q${-r} 0 ${-r} ${-r}z`:`M${x} ${y+h}v${-(h-r)}q0 ${-r} ${r} ${-r}h${w-2*r}q${r} 0 ${r} ${r}v${h-r}z`;
+  return neg?`M${x+w} ${y}v${h}h${-(w-r)}q${-r} 0 ${-r} ${-r}v${-(h-2*r)}q0 ${-r} ${r} ${-r}z`:`M${x} ${y}h${w-r}q${r} 0 ${r} ${r}v${h-2*r}q0 ${r} ${-r} ${r}h${-(w-r)}z`};
+function horizontal(id,filas,fmt,titulo){
+  const W=ancho(id),et=W<420?128:160,fin=70,alto=42,max=Math.max(...filas.map(f=>f.v),1),min=Math.min(...filas.map(f=>f.v),0),izq=min<0?58:0;
+  const e=(W-et-fin-izq)/(max-min),cero=et+izq-min*e;
+  $(id).innerHTML=`<svg viewBox="0 0 ${W} ${filas.length*alto}" role="group" aria-label="${titulo}">`+filas.map((f,i)=>{
+    const y=i*alto,w=Math.max(Math.abs(f.v)*e,1),neg=f.v<0;
+    return `<g class="m" tabindex="0" role="img" aria-label="${esc(f.d.replace(/\n/g,', '))}" data-d="${esc(f.d)}"><rect class="zona" x="0" y="${y}" width="${W}" height="${alto}"/><text x="0" y="${y+26}">${esc(f.n)}</text><path d="${barra(neg?cero-w:cero,y+11,w,20,neg)}" fill="var(--${neg?'pierde':'gana'})"/><text class="valor" x="${neg?cero-w-7:cero+w+7}" y="${y+26}" text-anchor="${neg?'end':'start'}">${fmt(f.v)}</text></g>`}).join('')+`<path d="M${cero} 0V${filas.length*alto}" stroke="var(--suave)"/></svg>`}
+function columnas(id,filas,titulo){
+  const W=ancho(id),H=250,izq=48,sup=24,inf=28,max=Math.max(...filas.map(f=>f.v),0),min=Math.min(...filas.map(f=>f.v),0);
+  const paso0=(max-min)/4||1,p=10**Math.floor(Math.log10(paso0)),paso=[1,2,5,10].map(k=>k*p).find(k=>k>=paso0);
+  const techo=Math.ceil(max/paso)*paso,piso=Math.floor(min/paso)*paso,y=v=>sup+(techo-v)/(techo-piso)*(H-sup-inf),b=(W-izq)/filas.length;
+  let s='';for(let v=piso;v<=techo+paso/2;v+=paso)s+=`<path d="M${izq} ${y(v)}H${W}" stroke="var(--linea)"/><text x="${izq-8}" y="${y(v)+5}" text-anchor="end">${nf(v/1e6,paso<1e5?2:paso<1e6?1:0)}</text>`;
+  const mejor=filas.reduce((a,f)=>f.v>a.v?f:a);
+  $(id).innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${titulo}">${s}`+filas.map((f,i)=>{
+    const x=izq+i*b,w=Math.min(b*.62,46),neg=f.v<0,h=Math.max(Math.abs(y(f.v)-y(0)),1);
+    return `<g class="m" tabindex="0" role="img" aria-label="${esc(f.d.replace(/\n/g,', '))}" data-d="${esc(f.d)}"><rect class="zona" x="${x}" y="${sup}" width="${b}" height="${H-sup}" fill-opacity=".55"/><path d="${barra(x+(b-w)/2,neg?y(0):y(f.v),w,h,neg,true)}" fill="var(--${neg?'pierde':'gana'})"/><text x="${x+b/2}" y="${H-7}" text-anchor="middle">${b<30?f.n[0].toUpperCase():f.n}</text>${f===mejor&&f.v>0?`<text class="valor" x="${x+b/2}" y="${y(f.v)-7}" text-anchor="middle">${nf(f.v/1e6,1)}</text>`:''}</g>`}).join('')+`<path d="M${izq} ${y(0)}H${W}" stroke="var(--suave)"/></svg>`}
+const tabla=(id,cab,filas)=>$(id).innerHTML=`<table><thead><tr>${cab.map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${filas.map(f=>`<tr>${f.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+function dibujar(){
+  const pr=$('provincia').value,t=$('periodo').value,ok=r=>(!pr||r.provincia===pr)&&(!t||Math.ceil(+r.mes.slice(5)/3)==t);
+  const o=DATOS.ordenes.filter(ok),c=DATOS.categorias.filter(ok),n=suma(o,'ordenes'),ing=suma(o,'ingreso');
+  $('cifras').innerHTML=[['Ventas',mill(ing)],['Resultado',mill(suma(o,'resultado'))],['Margen',pct(margen(o))],['Órdenes',nf(n)],['Órdenes con pérdida',pct(100*suma(o,'perdida')/n)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  const fr=agrupar(o,'franja').map(([k,f])=>({n:k.slice(3),v:margen(f),o:suma(f,'ordenes'),r:suma(f,'resultado'),p:suma(f,'perdida')}));
+  fr.forEach(f=>f.d=`${f.n}\nMargen: ${pct(f.v)}\nÓrdenes: ${nf(f.o)}\nResultado por orden: ${plata(Math.round(f.r/f.o))}`);
+  horizontal('g-franja',fr,pct,'Margen según el tamaño de la orden');
+  tabla('t-franja',['Orden','Órdenes','Margen','Resultado por orden','Con pérdida'],fr.map(f=>[f.n,nf(f.o),pct(f.v),plata(Math.round(f.r/f.o)),pct(100*f.p/f.o)]));
+  const ca=agrupar(c,'categoria').map(([k,f])=>({n:k,v:margen(f),i:suma(f,'ingreso'),r:suma(f,'resultado')})).sort((a,b)=>b.v-a.v);
+  ca.forEach(f=>f.d=`${f.n}\nMargen: ${pct(f.v)}\nVentas: ${mill(f.i)}\nResultado: ${mill(f.r)}`);
+  horizontal('g-categoria',ca,pct,'Margen por categoría');
+  tabla('t-categoria',['Categoría','Ventas','Resultado','Margen'],ca.map(f=>[f.n,plata(f.i),plata(Math.round(f.r)),pct(f.v)]));
+  const me=agrupar(o,'mes').map(([k,f])=>({n:MESES[+k.slice(5)-1],v:suma(f,'resultado'),i:suma(f,'ingreso'),m:margen(f),o:suma(f,'ordenes')}));
+  me.forEach(f=>f.d=`${f.n} 2025\nResultado: ${plata(f.v)}\nVentas: ${plata(f.i)}\nMargen: ${pct(f.m)}`);
+  columnas('g-mes',me,'Resultado de cada mes en millones de pesos');
+  tabla('t-mes',['Mes','Órdenes','Ventas','Resultado','Margen'],me.map(f=>[f.n,nf(f.o),plata(f.i),plata(f.v),pct(f.m)]));
+  const co=COSTOS.map(([k,n])=>({n,v:100*suma(o,k)/ing,t:suma(o,k)}));
+  co.forEach(f=>f.d=`${f.n}\n${plata(f.t)}`);
+  const peso=v=>signo(v)+'$'+nf(Math.abs(v),1);
+  horizontal('g-costos',co,peso,'En qué se van 100 pesos de venta');
+  tabla('t-costos',['Concepto','De cada $100','Total'],co.map(f=>[f.n,peso(f.v),plata(f.t)]));
+}
+$('provincia').innerHTML='<option value="">Todas</option>'+agrupar(DATOS.ordenes,'provincia').map(([k])=>`<option>${k}</option>`).join('');
+for(const [k,v] of Object.entries(DATOS.consultas))$('q-'+k).textContent=v;
+$('provincia').onchange=$('periodo').onchange=dibujar;
+const globo=$('globo'),ver=(g,x,y)=>{globo.textContent=g.dataset.d;globo.hidden=false;const r=globo.getBoundingClientRect();globo.style.left=Math.max(8,Math.min(x+14,innerWidth-r.width-8))+'px';globo.style.top=(y+r.height+24>innerHeight?y-r.height-12:y+16)+'px'};
+document.addEventListener('pointermove',e=>{const g=e.target.closest&&e.target.closest('g.m');g?ver(g,e.clientX,e.clientY):globo.hidden=true});
+document.addEventListener('focusin',e=>{const g=e.target.closest('g.m');if(g&&g.matches(':focus-visible')){const r=g.getBoundingClientRect();ver(g,r.left+r.width/2,r.top+r.height/2)}});
+document.addEventListener('focusout',()=>globo.hidden=true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')globo.hidden=true});
+let previo=innerWidth;addEventListener('resize',()=>{if(innerWidth!==previo){previo=innerWidth;dibujar()}});
+dibujar();
+</script>
+</body>
+</html>
