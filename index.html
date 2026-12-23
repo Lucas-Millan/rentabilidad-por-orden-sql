@@ -5,28 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rentabilidad por orden de compra</title>
 <meta name="description" content="Tablero de rentabilidad por orden de compra hecho con SQL sobre datos sintéticos.">
+<script>try{if(localStorage.getItem('tema')==='oscuro')document.documentElement.dataset.tema='oscuro'}catch(e){}</script>
 <style>
 @font-face{font-family:Familjen;src:url(fuentes/familjen.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:Atkinson;src:url(fuentes/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Atkinson;src:url(fuentes/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--tinta:#111111;--suave:#4a4a4a;--linea:#cfcfcc;--cielo:#f1f1ef;--gana:#0a6b43;--pierde:#bf7a00}
+:root{--tinta:#111111;--suave:#4a4a4a;--linea:#cfcfcc;--cielo:#f1f1ef;--gana:#0a6b43;--pierde:#bf7a00;--enlace:#0a6b43;--papel:#fff;--marca:#0c5a3a}
+:root[data-tema=oscuro]{--tinta:#f4f4f1;--suave:#b9b9b4;--linea:#3b3b39;--cielo:#1b1b1b;--gana:#3fa877;--pierde:#c98500;--enlace:#ecb94c;--papel:#0f0f0f;--marca:#083826}
+html{color-scheme:light}
+html[data-tema=oscuro]{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;color:var(--tinta);background:#fff;font:1.0625rem/1.5 Atkinson,system-ui,sans-serif}
+body{margin:0;color:var(--tinta);background:var(--papel);font:1.0625rem/1.5 Atkinson,system-ui,sans-serif}
 .ancho{max-width:72rem;margin:0 auto;padding:0 1.5rem}
 h1,h2{font-family:Familjen,system-ui,sans-serif;line-height:1.12;letter-spacing:-.015em;margin:0;text-wrap:balance}
 h1{font-size:clamp(1.9rem,4.5vw,2.8rem)}
 h2{font-size:1.35rem}
 p{margin:0;max-width:66ch}
-a{color:var(--gana);text-underline-offset:.18em}
-:focus-visible{outline:3px solid var(--gana);outline-offset:2px}
-header{background:#0c5a3a;color:#fff;padding:1.4rem 0 2.2rem}
+a{color:var(--enlace);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--enlace);outline-offset:2px}
+header{background:var(--marca);color:#fff;padding:1.4rem 0 2.2rem}
 header a{color:#fff}
 header :focus-visible{outline-color:#fff}
 header .ancho{display:grid;gap:.9rem}
 .arriba{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;margin-bottom:1rem}
 .filtros{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;padding:1.4rem 0;align-items:end}
 .filtros label{display:grid;gap:.3rem;font-weight:700}
-select{font:1rem Atkinson,system-ui,sans-serif;color:var(--tinta);background:#fff;border:2px solid var(--tinta);border-radius:3px;padding:.55rem .7rem;min-width:12rem;min-height:2.8rem}
+select{font:1rem Atkinson,system-ui,sans-serif;color:var(--tinta);background:var(--papel);border:2px solid var(--tinta);border-radius:3px;padding:.55rem .7rem;min-width:12rem;min-height:2.8rem}
 .cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1.2rem 2rem;margin:0;padding:1.4rem 0;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
 .cifras dt{color:var(--suave)}
 .cifras dd{margin:0;font:650 1.9rem/1.2 Familjen,system-ui,sans-serif}
@@ -41,21 +45,25 @@ svg g.m:hover .zona,svg g.m:focus .zona{fill:var(--cielo)}
 svg g.m:focus{outline:0}
 svg g.m:focus-visible .zona{stroke:var(--gana);stroke-width:2}
 details{min-width:0;border-top:1px solid var(--linea);padding-top:.6rem}
-summary{cursor:pointer;color:var(--gana);text-decoration:underline;text-underline-offset:.18em}
+summary{cursor:pointer;color:var(--enlace);text-decoration:underline;text-underline-offset:.18em}
 details>div{overflow-x:auto}
 pre{margin:.8rem 0 0;padding:1rem;background:var(--cielo);overflow:auto;max-height:24rem;font:.86rem/1.5 ui-monospace,Consolas,monospace}
 table{border-collapse:collapse;width:100%;margin-top:.6rem;font-size:.98rem;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:.4rem 0 .4rem .9rem;border-bottom:1px solid var(--linea);white-space:nowrap}
 th:first-child,td:first-child{text-align:left;padding-left:0}
-#globo{position:fixed;pointer-events:none;background:var(--tinta);color:#fff;padding:.55rem .75rem;border-radius:3px;font-size:.95rem;line-height:1.4;white-space:pre-line;max-width:17rem;z-index:5}
+#globo{position:fixed;pointer-events:none;background:var(--tinta);color:var(--papel);padding:.55rem .75rem;border-radius:3px;font-size:.95rem;line-height:1.4;white-space:pre-line;max-width:17rem;z-index:5}
 [hidden]{display:none!important}
 footer{border-top:1px solid var(--linea);padding:1.6rem 0 3rem}
 @media(min-width:60rem){.panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.arriba{align-items:center}
+#tema{margin-left:auto;font:700 1rem/1 Atkinson,system-ui,sans-serif;padding:.45rem .8rem;min-height:2.4rem;background:transparent;color:#fff;border:2px solid #fff;border-radius:3px;cursor:pointer}
+#tema:hover{background:#fff;color:var(--marca)}
+@media(max-width:40rem){#tema{margin-left:0}}
 </style>
 </head>
 <body>
 <header><div class="ancho">
-<div class="arriba"><a href="https://lucas-millan.github.io">Portfolio de Lucas Millan</a><a href="https://github.com/Lucas-Millan/rentabilidad-por-orden-sql">Código y consultas</a></div>
+<div class="arriba"><a href="https://lucas-millan.github.io">Portfolio de Lucas Millan</a><a href="https://github.com/Lucas-Millan/rentabilidad-por-orden-sql">Código y consultas</a><button type="button" id="tema">Modo oscuro</button></div>
 <h1>Una venta más grande no siempre deja más</h1>
 <p>Rentabilidad por orden de compra de un comercio inventado que vende por internet, durante 2025. Los datos son sintéticos y los cálculos están hechos en SQL.</p>
 </div></header>
@@ -141,6 +149,11 @@ document.addEventListener('focusout',()=>globo.hidden=true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')globo.hidden=true});
 let previo=innerWidth;addEventListener('resize',()=>{if(innerWidth!==previo){previo=innerWidth;dibujar()}});
 dibujar();
+{const raiz=document.documentElement,b=document.getElementById('tema');
+ const rotulo=()=>b.textContent=raiz.dataset.tema==='oscuro'?'Modo claro':'Modo oscuro';
+ b.onclick=()=>{const t=raiz.dataset.tema==='oscuro'?'claro':'oscuro';raiz.dataset.tema=t;try{localStorage.setItem('tema',t)}catch(e){}rotulo()};
+ addEventListener('storage',e=>{if(e.key==='tema'){raiz.dataset.tema=e.newValue||'claro';rotulo()}});
+ rotulo();}
 </script>
 </body>
 </html>
