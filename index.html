@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="oscuro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rentabilidad por orden de compra</title>
 <meta name="description" content="Tablero de rentabilidad por orden de compra hecho con SQL sobre datos sintéticos.">
-<script>try{if(localStorage.getItem('tema')==='oscuro')document.documentElement.dataset.tema='oscuro'}catch(e){}</script>
+<script>try{if(localStorage.getItem('tema')==='claro')document.documentElement.dataset.tema='claro'}catch(e){}</script>
 <style>
 @font-face{font-family:Familjen;src:url(fuentes/familjen.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:Atkinson;src:url(fuentes/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -63,7 +63,7 @@ footer{border-top:1px solid var(--linea);padding:1.6rem 0 3rem}
 </head>
 <body>
 <header><div class="ancho">
-<div class="arriba"><a href="https://lucas-millan.github.io">Portfolio de Lucas Millan</a><a href="https://github.com/Lucas-Millan/rentabilidad-por-orden-sql">Código y consultas</a><button type="button" id="tema">Modo oscuro</button></div>
+<div class="arriba"><a href="https://lucas-millan.github.io">Portfolio de Lucas Millan</a><a href="https://github.com/Lucas-Millan/rentabilidad-por-orden-sql">Código y consultas</a><button type="button" id="tema">Modo claro</button></div>
 <h1>Una venta más grande no siempre deja más</h1>
 <p>Rentabilidad por orden de compra de un comercio inventado que vende por internet, durante 2025. Los datos son sintéticos y los cálculos están hechos en SQL.</p>
 </div></header>
@@ -152,7 +152,7 @@ dibujar();
 {const raiz=document.documentElement,b=document.getElementById('tema');
  const rotulo=()=>b.textContent=raiz.dataset.tema==='oscuro'?'Modo claro':'Modo oscuro';
  b.onclick=()=>{const t=raiz.dataset.tema==='oscuro'?'claro':'oscuro';raiz.dataset.tema=t;try{localStorage.setItem('tema',t)}catch(e){}rotulo()};
- addEventListener('storage',e=>{if(e.key==='tema'){raiz.dataset.tema=e.newValue||'claro';rotulo()}});
+ addEventListener('storage',e=>{if(e.key==='tema'){raiz.dataset.tema=e.newValue||'oscuro';rotulo()}});
  rotulo();}
 </script>
 </body>
