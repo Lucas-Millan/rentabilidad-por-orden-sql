@@ -9,7 +9,7 @@
 @font-face{font-family:Familjen;src:url(fuentes/familjen.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:Atkinson;src:url(fuentes/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Atkinson;src:url(fuentes/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--tinta:#17233b;--suave:#4d5a70;--linea:#c3d0da;--cielo:#e6eef3;--gana:#1f5fa8;--pierde:#b8431c}
+:root{--tinta:#111111;--suave:#4a4a4a;--linea:#cfcfcc;--cielo:#f1f1ef;--gana:#0a6b43;--pierde:#bf7a00}
 *{box-sizing:border-box}
 body{margin:0;color:var(--tinta);background:#fff;font:1.0625rem/1.5 Atkinson,system-ui,sans-serif}
 .ancho{max-width:72rem;margin:0 auto;padding:0 1.5rem}
@@ -19,8 +19,9 @@ h2{font-size:1.35rem}
 p{margin:0;max-width:66ch}
 a{color:var(--gana);text-underline-offset:.18em}
 :focus-visible{outline:3px solid var(--gana);outline-offset:2px}
-header{background:#123c4a;color:#fff;padding:1.4rem 0 2.2rem}
+header{background:#0c5a3a;color:#fff;padding:1.4rem 0 2.2rem}
 header a{color:#fff}
+header :focus-visible{outline-color:#fff}
 header .ancho{display:grid;gap:.9rem}
 .arriba{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;margin-bottom:1rem}
 .filtros{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;padding:1.4rem 0;align-items:end}
